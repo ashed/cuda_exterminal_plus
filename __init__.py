@@ -407,29 +407,37 @@ class Command:
         self.codepage_win = CODEPAGE_AUTO
 
         global opt_colors
+        global opt_esc_focuses_editor
+        global opt_show_caption
+        global opt_themed
+        global opt_ctrl_c
+        global opt_ctrl_x
+        global opt_ctrl_v
+        global opt_color
+
         # Load json config if it exists (sole config source)
         if os.path.isfile(json_cfg):
-            try:
-                with open(json_cfg, encoding='utf-8') as f:
-                    j = json.load(f)
-                opt_colors   = str_to_bool(j.get('colors', bool_to_str(opt_colors)))
-                opt_esc_focuses_editor = str_to_bool(j.get('esc_focuses_editor', bool_to_str(opt_esc_focuses_editor)))
-                opt_show_caption = str_to_bool(j.get('show_caption', bool_to_str(opt_show_caption)))
-                opt_themed = str_to_bool(j.get('themed', bool_to_str(opt_themed)))
-                opt_ctrl_c = str_to_bool(j.get('ctrl_c', bool_to_str(opt_ctrl_c)))
-                opt_ctrl_x = str_to_bool(j.get('ctrl_x', bool_to_str(opt_ctrl_x)))
-                opt_ctrl_v = str_to_bool(j.get('ctrl_v', bool_to_str(opt_ctrl_v)))
-                opt_color = str_to_bool(j.get('color', bool_to_str(opt_color)))
-                # Shell options (json takes priority)
-                self.shell_unix = j.get('shell_unix', self.shell_unix)
-                self.shell_mac = j.get('shell_macos', self.shell_mac)
-                self.shell_win = j.get('shell_windows', self.shell_win)
-                self.codepage_win = j.get('codepage_windows', self.codepage_win)
+            with open(json_cfg, encoding='utf-8') as f:
+                j = json.load(f)
+            opt_colors   = j.get('colors', opt_colors)
+            opt_esc_focuses_editor = j.get('esc_focuses_editor', opt_esc_focuses_editor)
+            opt_show_caption = j.get('show_caption', opt_show_caption)
+            opt_themed = j.get('themed', opt_themed)
+            opt_ctrl_c = j.get('ctrl_c', opt_ctrl_c)
+            opt_ctrl_x = j.get('ctrl_x', opt_ctrl_x)
+            opt_ctrl_v = j.get('ctrl_v', opt_ctrl_v)
+            opt_color = j.get('color', opt_color)
+            # Shell options (json takes priority)
+            self.shell_unix = j.get('shell_unix', self.shell_unix)
+            self.shell_mac = j.get('shell_macos', self.shell_mac)
+            self.shell_win = j.get('shell_windows', self.shell_win)
+            self.codepage_win = j.get('codepage_windows', self.codepage_win)
 
         self.shell_unix = normalize_shell(self.shell_unix, SHELLS_UNIX_CHOICES, SHELL_UNIX)
         self.shell_win = normalize_shell(self.shell_win, SHELLS_WIN_CHOICES, SHELL_WIN)
         self.codepage_win = normalize_codepage(self.codepage_win)
         self._refresh_shell_str()
+
 
     def _refresh_shell_str(self):
         if IS_WIN:
@@ -440,24 +448,21 @@ class Command:
     def save_ops(self, only_size=False):
         # Save json config
         j = {
-            'colors':   bool_to_str(opt_colors),
-            'esc_focuses_editor': bool_to_str(opt_esc_focuses_editor),
-            'show_caption': bool_to_str(opt_show_caption),
-            'themed': bool_to_str(opt_themed),
-            'ctrl_c': bool_to_str(opt_ctrl_c),
-            'ctrl_x': bool_to_str(opt_ctrl_x),
-            'ctrl_v': bool_to_str(opt_ctrl_v),
-            'color': bool_to_str(opt_color),
+            'colors': opt_colors,
+            'esc_focuses_editor': opt_esc_focuses_editor,
+            'show_caption': opt_show_caption,
+            'themed': opt_themed,
+            'ctrl_c': opt_ctrl_c,
+            'ctrl_x': opt_ctrl_x,
+            'ctrl_v': opt_ctrl_v,
+            'color': opt_color,
             'shell_unix': self.shell_unix,
             'shell_macos': self.shell_mac,
             'shell_windows': self.shell_win,
             'codepage_windows': self.codepage_win,
         }
-        try:
-            with open(json_cfg, 'w', encoding='utf-8') as f:
-                json.dump(j, f, indent=2)
-        except Exception:
-            pass
+        with open(json_cfg, 'w', encoding='utf-8') as f:
+            json.dump(j, f, indent=2)
 
     def config(self):
         self.save_ops()
